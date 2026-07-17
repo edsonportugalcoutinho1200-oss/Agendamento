@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Agendamento</title>
+    <link rel="icon" type="image/png" href="https://bucket.deepsite.design/logo.png" />
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Configuração do Tailwind -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#7c3aed',
+                        primaryDark: '#6d28d9',
+                        secondary: '#10b981',
+                        accent: '#3b82f6',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <!-- CSS Customizado -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body class="text-slate-800 dark:text-slate-200 transition-colors duration-300">
+    <div id="loginScreen" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-slate-950 via-purple-950 to-slate-900 px-4 py-10">
+        <div class="w-full max-w-md rounded-3xl border border-white/10 bg-white/10 p-8 shadow-2xl backdrop-blur-xl">
+            <div class="mb-8 text-center">
+                <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-primary to-primaryDark">
+                    <i class="fas fa-calendar-check text-2xl text-white"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-white">Acesso ao Sistema</h2>
+                <p class="mt-2 text-sm text-slate-300">Entre com as credenciais do administrador para continuar.</p>
+            </div>
+
+            <form id="loginForm" class="space-y-4">
+                <div>
+                    <label for="loginEmail" class="mb-2 block text-sm font-medium text-slate-200">E-mail</label>
+                    <div class="relative">
+                        <i class="fas fa-envelope absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input id="loginEmail" type="email" required value="leticiapereira@123.com" class="w-full rounded-xl border border-slate-600 bg-slate-800/80 py-3 pl-10 pr-4 text-white outline-none focus:border-primary" />
+                    </div>
+                </div>
+
+                <div>
+                    <label for="loginPassword" class="mb-2 block text-sm font-medium text-slate-200">Senha</label>
+                    <div class="relative">
+                        <i class="fas fa-lock absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input id="loginPassword" type="password" required value="5649" class="w-full rounded-xl border border-slate-600 bg-slate-800/80 py-3 pl-10 pr-4 pr-12 text-white outline-none focus:border-primary" />
+                        <button type="button" id="togglePassword" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white" aria-label="Mostrar senha">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <p id="loginError" class="hidden text-sm text-red-300"></p>
+
+                <button type="submit" class="btn-primary w-full rounded-xl py-3 font-semibold text-white">
+                    Entrar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="appShell" class="hidden">
+    <!-- ============================================
+         SIDEBAR
+    ============================================ -->
+    <aside id="sidebar" class="fixed left-0 top-0 h-full w-64 bg-white dark:bg-slate-800 shadow-xl z-40 sidebar-transition -translate-x-full lg:translate-x-0">
+        <!-- Logo -->
+        <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 bg-gradient-to-br from-primary to-primaryDark rounded-xl flex items-center justify-center">
+                    <i class="fas fa-calendar-check text-white"></i>
+                </div>
+                <div>
+                    <h1 class="font-bold text-lg text-slate-800 dark:text-white">Agenda</h1>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">Sistema v2.0</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Menu -->
+        <nav class="p-4 space-y-1">
+            <button type="button" class="sidebar-item active flex items-center gap-3 px-4 py-3 rounded-xl text-primary bg-primary/10 font-medium w-full text-left" data-section="dashboard">
+                <i class="fas fa-home w-5"></i>
+                <span>Dashboard</span>
+            </button>
+
+            <div class="space-y-1">
+                <button type="button" class="sidebar-item flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="agenda">
+                    <span class="flex items-center gap-3">
+                        <i class="fas fa-calendar-alt w-5"></i>
+                        <span>Agenda</span>
+                    </span>
+                    <i class="fas fa-chevron-down text-xs"></i>
+                </button>
+
+                <div id="agendaSubmenu" class="ml-6 mt-1 space-y-1 hidden">
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="agenda-settings">
+                        <i class="fas fa-sliders-h w-4"></i>
+                        <span>Configurações da agenda</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="agenda-horarios">
+                        <i class="fas fa-clock w-4"></i>
+                        <span>Horários</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="agenda-bloqueios">
+                        <i class="fas fa-ban w-4"></i>
+                        <span>Bloqueios</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="agenda-lembretes">
+                        <i class="fas fa-bell w-4"></i>
+                        <span>Lembretes</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="space-y-1">
+                <button type="button" class="sidebar-item flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="clientes">
+                    <span class="flex items-center gap-3">
+                        <i class="fas fa-users w-5"></i>
+                        <span>Clientes</span>
+                    </span>
+                    <i class="fas fa-chevron-down text-xs"></i>
+                </button>
+
+                <div id="clientesSubmenu" class="ml-6 mt-1 space-y-1 hidden">
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="clientes-lista">
+                        <i class="fas fa-list w-4"></i>
+                        <span>Lista de clientes</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="clientes-cadastro">
+                        <i class="fas fa-user-plus w-4"></i>
+                        <span>Cadastrar cliente</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="clientes-historico">
+                        <i class="fas fa-history w-4"></i>
+                        <span>Histórico</span>
+                    </button>
+                </div>
+            </div>
+            <div class="space-y-1">
+                <button type="button" class="sidebar-item flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="profissionais">
+                    <span class="flex items-center gap-3">
+                        <i class="fas fa-user-tie w-5"></i>
+                        <span>Profissionais</span>
+                    </span>
+                    <i class="fas fa-chevron-down text-xs"></i>
+                </button>
+
+                <div id="profissionaisSubmenu" class="ml-6 mt-1 space-y-1 hidden">
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="profissionais-lista">
+                        <i class="fas fa-list-ul w-4"></i>
+                        <span>Lista de profissionais</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="profissionais-cadastro">
+                        <i class="fas fa-user-plus w-4"></i>
+                        <span>Cadastrar profissional</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="profissionais-horarios">
+                        <i class="fas fa-calendar-check w-4"></i>
+                        <span>Horários</span>
+                    </button>
+                </div>
+            </div>
+            <div class="space-y-1">
+                <button type="button" class="sidebar-item flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="servicos">
+                    <span class="flex items-center gap-3">
+                        <i class="fas fa-spa w-5"></i>
+                        <span>Serviços</span>
+                    </span>
+                    <i class="fas fa-chevron-down text-xs"></i>
+                </button>
+
+                <div id="servicosSubmenu" class="ml-6 mt-1 space-y-1">
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="servicos-lista">
+                        <i class="fas fa-list-alt w-4"></i>
+                        <span>Lista de serviços</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="servicos-cadastro">
+                        <i class="fas fa-plus-circle w-4"></i>
+                        <span>Cadastrar serviço</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="servicos-precos">
+                        <i class="fas fa-tags w-4"></i>
+                        <span>Preços</span>
+                    </button>
+                </div>
+            </div>
+            <div class="space-y-1">
+                <button type="button" class="sidebar-item flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="relatorios">
+                    <span class="flex items-center gap-3">
+                        <i class="fas fa-chart-bar w-5"></i>
+                        <span>Relatórios</span>
+                    </span>
+                    <i class="fas fa-chevron-down text-xs"></i>
+                </button>
+
+                <div id="relatoriosSubmenu" class="ml-6 mt-1 space-y-1 hidden">
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="relatorios-geral">
+                        <i class="fas fa-file-alt w-4"></i>
+                        <span>Resumo geral</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="relatorios-financeiro">
+                        <i class="fas fa-dollar-sign w-4"></i>
+                        <span>Financeiro</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="relatorios-clientes">
+                        <i class="fas fa-user-check w-4"></i>
+                        <span>Clientes</span>
+                    </button>
+                </div>
+            </div>
+            <div class="space-y-1">
+                <button type="button" class="sidebar-item flex items-center justify-between gap-3 px-4 py-3 rounded-xl text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="configuracoes">
+                    <span class="flex items-center gap-3">
+                        <i class="fas fa-cog w-5"></i>
+                        <span>Configurações</span>
+                    </span>
+                    <i class="fas fa-chevron-down text-xs"></i>
+                </button>
+
+                <div id="configuracoesSubmenu" class="ml-6 mt-1 space-y-1 hidden">
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="configuracoes-gerais">
+                        <i class="fas fa-sliders-h w-4"></i>
+                        <span>Gerais</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="configuracoes-aparencia">
+                        <i class="fas fa-palette w-4"></i>
+                        <span>Aparência</span>
+                    </button>
+                    <button type="button" class="sidebar-subitem flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-slate-600 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors w-full text-left" data-section="configuracoes-notificacoes">
+                        <i class="fas fa-bell w-4"></i>
+                        <span>Notificações</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        
+        <!-- User Profile Mini -->
+        <div class="absolute bottom-0 left-0 right-0 p-4 border-t border-slate-100 dark:border-slate-700">
+            <button id="profileTrigger" type="button" class="flex w-full items-center gap-3 rounded-xl p-2 text-left transition-colors hover:bg-slate-50 dark:hover:bg-slate-700/50">
+                <img src="https://ui-avatars.com/api/?name=Admin+User&background=7c3aed&color=fff" alt="User" class="w-10 h-10 rounded-full">
+                <div class="flex-1 min-w-0">
+                    <p class="font-medium text-slate-800 dark:text-white truncate">Administrador</p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 truncate">admin@sistema.com</p>
+                </div>
+                <i class="fas fa-chevron-right text-slate-400"></i>
+            </button>
+        </div>
+    </aside>
+
+    <!-- ============================================
+         MAIN CONTENT
+    ============================================ -->
+    <main id="mainContent" class="lg:ml-64 min-h-screen transition-all duration-300">
+        
+        <!-- Header -->
+        <header class="sticky top-0 z-30 glass border-b border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between px-4 lg:px-8 py-4">
+                <!-- Left: Menu Toggle & Search -->
+                <div class="flex items-center gap-4">
+                    <button id="menuToggle" class="lg:hidden p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                        <i class="fas fa-bars text-slate-600 dark:text-slate-300"></i>
+                    </button>
+                    
+                    <div class="relative hidden sm:block">
+                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="globalSearch" placeholder="Buscar clientes, agendamentos..." 
+                            class="search-input w-64 lg:w-80 pl-10 pr-4 py-2 rounded-lg border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary transition-all">
+                    </div>
+                </div>
+                
+                <!-- Right: Actions -->
+                <div class="flex items-center gap-3">
+                    <!-- Theme Toggle -->
+                    <button id="themeToggle" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                        <i class="fas fa-moon dark:hidden text-slate-600"></i>
+                        <i class="fas fa-sun hidden dark:block text-amber-400"></i>
+                    </button>
+                    
+                    <!-- Notifications -->
+                    <button id="notifBtn" class="relative p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                        <i class="fas fa-bell text-slate-600 dark:text-slate-300"></i>
+                        <span class="notification-badge absolute top-1 right-1 w-2 h-2 bg-danger rounded-full"></span>
+                    </button>
+                    
+                    <!-- New Appointment Button -->
+                    <button id="newAppointmentBtn" class="btn-primary hidden sm:flex items-center gap-2 px-4 py-2 rounded-lg text-white font-medium">
+                        <i class="fas fa-plus"></i>
+                        <span>Novo Agendamento</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Dashboard Content -->
+        <div class="p-4 lg:p-8 space-y-6">
+            
+            <div id="profileCard" class="hidden rounded-3xl border border-slate-200 bg-white/80 p-6 shadow-sm dark:border-slate-700 dark:bg-slate-800/70">
+                <div class="flex flex-col gap-6 lg:flex-row lg:items-start lg:justify-between">
+                    <div class="flex items-center gap-4">
+                        <img src="https://ui-avatars.com/api/?name=Admin+User&background=7c3aed&color=fff" alt="Foto do Administrador" class="h-20 w-20 rounded-full border-4 border-primary/10">
+                        <div>
+                            <h3 class="text-xl font-semibold text-slate-800 dark:text-white">Administrador</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">admin@sistema.com</p>
+                            <span class="mt-2 inline-flex items-center rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">Conta principal</span>
+                        </div>
+                    </div>
+
+                    <div class="grid gap-3 w-full max-w-xl md:grid-cols-2">
+                        <button type="button" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/60">
+                            <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-primary/10 text-primary"><i class="fas fa-user"></i></div>
+                            <h4 class="font-semibold text-slate-800 dark:text-white">Meu Perfil</h4>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Veja seus dados e foto.</p>
+                        </button>
+                        <button type="button" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/60">
+                            <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent"><i class="fas fa-cog"></i></div>
+                            <h4 class="font-semibold text-slate-800 dark:text-white">Configurações</h4>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Ajuste preferências do sistema.</p>
+                        </button>
+                        <button type="button" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/60" onclick="document.getElementById('passwordForm').scrollIntoView({behavior:'smooth'})">
+                            <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-warning/10 text-warning"><i class="fas fa-key"></i></div>
+                            <h4 class="font-semibold text-slate-800 dark:text-white">Alterar Senha</h4>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Troque sua senha com segurança.</p>
+                        </button>
+                        <button type="button" class="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-left transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900/60 dark:hover:bg-slate-700/60">
+                            <div class="mb-2 flex h-10 w-10 items-center justify-center rounded-xl bg-secondary/10 text-secondary"><i class="fas fa-life-ring"></i></div>
+                            <h4 class="font-semibold text-slate-800 dark:text-white">Ajuda</h4>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Suporte e dúvidas frequentes.</p>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-900/60">
+                    <h4 class="mb-3 font-semibold text-slate-800 dark:text-white">Alterar senha</h4>
+                    <form id="passwordForm" class="space-y-3">
+                        <input id="currentPassword" type="password" placeholder="Senha atual" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                        <input id="newPassword" type="password" placeholder="Nova senha" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                        <input id="confirmPassword" type="password" placeholder="Confirmar nova senha" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm text-slate-700 outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200">
+                        <p id="passwordMessage" class="text-sm text-slate-500 dark:text-slate-400">use uma senha fail de lembrar
+                        .</p>
+                        <button type="submit" class="w-full rounded-xl bg-primary px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-primaryDark">Salvar nova senha</button>
+                    </form>
+                </div>
+
+                <div class="mt-6 flex justify-end">
+                    <button type="button" class="rounded-xl border border-danger/20 px-4 py-2 text-sm font-semibold text-danger transition-colors hover:bg-danger/10" onclick="localStorage.removeItem('agenda-authenticated'); window.location.reload()">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Sair
+                    </button>
+                </div>
+            </div>
+
+            <!-- Welcome Section -->
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Olá, Administrador! 👋</h2>
+                    <p class="text-slate-500 dark:text-slate-400">Você tem <span id="welcomeAppointmentsCount" class="text-primary font-semibold">0</span> <span id="welcomeAppointmentsLabel">agendamentos</span> hoje</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-slate-500 dark:text-slate-400" id="currentDate"></p>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="stat-card hover-lift rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Agendamentos Hoje</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <div class="flex flex-col gap-1">
+                                    <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700" onclick="this.parentElement.nextElementSibling.stepUp(); this.parentElement.nextElementSibling.dispatchEvent(new Event('input'))">
+                                        <i class="fas fa-chevron-up"></i>
+                                    </button>
+                                    <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700" onclick="this.parentElement.nextElementSibling.stepDown(); this.parentElement.nextElementSibling.dispatchEvent(new Event('input'))">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <input type="number" value="0" min="0" max="100" class="w-14 rounded-lg border border-slate-200 bg-white px-2 py-1 text-center text-lg font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-700 dark:text-white" />
+                            </div>
+                            <p class="text-xs text-secondary mt-2"><i class="fas fa-arrow-up"></i> +20% vs ontem</p>
+                        </div>
+                        <div class="w-12 h-12 bg-primary/10 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-calendar-check text-primary text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card hover-lift rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Clientes Atendidos</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <div class="flex flex-col gap-1">
+                                    <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700" onclick="this.parentElement.nextElementSibling.stepUp(); this.parentElement.nextElementSibling.dispatchEvent(new Event('input'))">
+                                        <i class="fas fa-chevron-up"></i>
+                                    </button>
+                                    <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700" onclick="this.parentElement.nextElementSibling.stepDown(); this.parentElement.nextElementSibling.dispatchEvent(new Event('input'))">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <input type="number" value="0" min="0" max="100" class="w-14 rounded-lg border border-slate-200 bg-white px-2 py-1 text-center text-lg font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-700 dark:text-white" />
+                            </div>
+                            <p class="text-xs text-secondary mt-2"><i class="fas fa-arrow-up"></i> +15% este mês</p>
+                        </div>
+                        <div class="w-12 h-12 bg-secondary/10 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-users text-secondary text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card hover-lift rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Taxa de Ocupação</p>
+                            <div class="flex items-center gap-2 mt-1">
+                                <div class="flex flex-col gap-1">
+                                    <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700" onclick="this.parentElement.nextElementSibling.stepUp(); this.parentElement.nextElementSibling.dispatchEvent(new Event('input'))">
+                                        <i class="fas fa-chevron-up"></i>
+                                    </button>
+                                    <button type="button" class="w-8 h-8 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-300 dark:hover:bg-slate-700" onclick="this.parentElement.nextElementSibling.stepDown(); this.parentElement.nextElementSibling.dispatchEvent(new Event('input'))">
+                                        <i class="fas fa-chevron-down"></i>
+                                    </button>
+                                </div>
+                                <input type="number" value="0" min="0" max="100" class="w-14 rounded-lg border border-slate-200 bg-white px-2 py-1 text-center text-lg font-bold text-slate-800 dark:border-slate-600 dark:bg-slate-700 dark:text-white" />
+                            </div>
+                            <p class="text-xs text-warning mt-2"><i class="fas fa-minus"></i> A definir</p>
+                        </div>
+                        <div class="w-12 h-12 bg-warning/10 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-chart-pie text-warning text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="stat-card hover-lift rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Receita Estimada</p>
+                            <p class="text-2xl font-bold text-slate-800 dark:text-white mt-1">R$ 3.450</p>
+                            <p class="text-xs text-secondary mt-1"><i class="fas fa-arrow-up"></i> +8% vs mês passado</p>
+                        </div>
+                        <div class="w-12 h-12 bg-accent/10 rounded-xl flex items-center justify-center">
+                            <i class="fas fa-dollar-sign text-accent text-xl"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Grid: Calendar + Appointments -->
+            <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+                
+                <!-- Calendar Section -->
+                <div class="xl:col-span-2 glass rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-lg text-slate-800 dark:text-white">
+                                <i class="fas fa-calendar-alt text-primary mr-2"></i>Calendário
+                            </h3>
+                            <div class="flex items-center gap-2">
+                                <button id="prevMonth" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <i class="fas fa-chevron-left text-slate-600 dark:text-slate-300"></i>
+                                </button>
+                                <span id="calendarMonth" class="font-medium text-slate-700 dark:text-slate-200 min-w-[120px] text-center"></span>
+                                <button id="nextMonth" class="p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+                                    <i class="fas fa-chevron-right text-slate-600 dark:text-slate-300"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Calendar Grid -->
+                    <div class="p-6">
+                        <!-- Week Days Header -->
+                        <div class="grid grid-cols-7 gap-1 mb-2">
+                            <div class="text-center text-sm font-medium text-slate-500 dark:text-slate-400 py-2">Dom</div>
+                            <div class="text-center text-sm font-medium text-slate-500 dark:text-slate-400 py-2">Seg</div>
+                            <div class="text-center text-sm font-medium text-slate-500 dark:text-slate-400 py-2">Ter</div>
+                            <div class="text-center text-sm font-medium text-slate-500 dark:text-slate-400 py-2">Qua</div>
+                            <div class="text-center text-sm font-medium text-slate-500 dark:text-slate-400 py-2">Qui</div>
+                            <div class="text-center text-sm font-medium text-slate-500 dark:text-slate-400 py-2">Sex</div>
+                            <div class="text-center text-sm font-medium text-slate-500 dark:text-slate-400 py-2">Sáb</div>
+                        </div>
+                        
+                        <!-- Calendar Days -->
+                        <div id="calendarGrid" class="calendar-grid rounded-xl overflow-hidden">
+                            <!-- Generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Today's Appointments -->
+                <div class="glass rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                    <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-lg text-slate-800 dark:text-white">
+                                <i class="fas fa-clock text-secondary mr-2"></i>Agenda Hoje
+                            </h3>
+                            <span id="appointmentsPendingCount" class="text-xs bg-secondary/10 text-secondary px-2 py-1 rounded-full">0 pendentes</span>
+                        </div>
+                    </div>
+                    
+                    <div id="appointmentsList" class="p-4 space-y-3 max-h-[500px] overflow-y-auto">
+                        <!-- Generated by JavaScript -->
+                    </div>
+                    
+                    <div class="p-4 border-t border-slate-100 dark:border-slate-700">
+                        <button class="w-full py-2 text-sm text-primary hover:bg-primary/5 rounded-lg transition-colors">
+                            Ver todos os agendamentos
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Clients -->
+            <div class="glass rounded-2xl shadow-sm border border-slate-100 dark:border-slate-700 overflow-hidden">
+                <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <h3 class="font-bold text-lg text-slate-800 dark:text-white">
+                            <i class="fas fa-user-friends text-accent mr-2"></i>Clientes Recentes
+                        </h3>
+                        <button class="text-sm text-primary hover:underline">Ver todos</button>
+                    </div>
+                </div>
+                
+                <div class="overflow-x-auto">
+                    <table class="w-full">
+                        <thead class="bg-slate-50 dark:bg-slate-700/50">
+                            <tr>
+                                <th class="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-6 py-3">Cliente</th>
+                                <th class="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-6 py-3">Serviço</th>
+                                <th class="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-6 py-3">Data</th>
+                                <th class="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-6 py-3">Status</th>
+                                <th class="text-left text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider px-6 py-3">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="clientsTable" class="divide-y divide-slate-100 dark:divide-slate-700">
+                            <!-- Generated by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="agendaSettingsView" class="hidden p-4 lg:p-8 space-y-6">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Agenda</p>
+                    <h2 id="agendaTitle" class="text-2xl font-bold text-slate-800 dark:text-white">Configurações da agenda</h2>
+                    <p id="agendaDescription" class="text-slate-500 dark:text-slate-400">Defina os horários, bloqueios e lembretes do seu atendimento.</p>
+                </div>
+                <button type="button" id="backToDashboard" class="btn-primary px-4 py-2 rounded-xl text-white font-medium">Voltar ao dashboard</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Horários de atendimento</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Controle o expediente e a disponibilidade.</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-700 px-4 py-3">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Atendimento diário</span>
+                            <span class="text-sm font-medium text-primary">08:00 às 18:00</span>
+                        </div>
+                        <div class="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-700 px-4 py-3">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Intervalo</span>
+                            <span class="text-sm font-medium text-primary">12:00 às 13:00</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
+                            <i class="fas fa-bell"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Lembretes automáticos</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Envie avisos antes dos atendimentos.</p>
+                        </div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-700 px-4 py-3">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Lembrete por WhatsApp</span>
+                            <span class="text-sm font-medium text-secondary">Ativo</span>
+                        </div>
+                        <div class="flex items-center justify-between rounded-xl border border-slate-100 dark:border-slate-700 px-4 py-3">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Antecedência</span>
+                            <span class="text-sm font-medium text-secondary">30 minutos</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="clientesSettingsView" class="hidden p-4 lg:p-8 space-y-6">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Clientes</p>
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Gestão de clientes</h2>
+                    <p class="text-slate-500 dark:text-slate-400">Organize cadastros, contatos e histórico de atendimentos.</p>
+                </div>
+                <button type="button" id="backToDashboard" class="btn-primary px-4 py-2 rounded-xl text-white font-medium">Voltar ao dashboard</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Clientes cadastrados</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Total ativo</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">48</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
+                            <i class="fas fa-user-plus"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Novos cadastros</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Hoje</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">6</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
+                            <i class="fas fa-history"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Histórico</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Últimos atendimentos</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">12</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="profissionaisSettingsView" class="hidden p-4 lg:p-8 space-y-6">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Profissionais</p>
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Gestão de profissionais</h2>
+                    <p class="text-slate-500 dark:text-slate-400">Gerencie a equipe, especialidades e agenda de cada profissional.</p>
+                </div>
+                <button type="button" id="backToDashboard" class="btn-primary px-4 py-2 rounded-xl text-white font-medium">Voltar ao dashboard</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                            <i class="fas fa-user-tie"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Equipe ativa</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Profissionais no sistema</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">8</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
+                            <i class="fas fa-calendar-check"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Disponibilidade</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Hoje</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">6</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Especialidades</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Em destaque</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">4</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="servicosSettingsView" class="hidden p-4 lg:p-8 space-y-6">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Serviços</p>
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Gestão de serviços</h2>
+                    <p class="text-slate-500 dark:text-slate-400">Organize catálogo, preços e disponibilidade dos serviços.</p>
+                </div>
+                <button type="button" id="backToDashboard" class="btn-primary px-4 py-2 rounded-xl text-white font-medium">Voltar ao dashboard</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                            <i class="fas fa-spa"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Serviços ativos</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">No catálogo</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">12</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
+                            <i class="fas fa-tags"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Preços</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Em revisão</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">R$ 180</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent">
+                            <i class="fas fa-clock"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Duração média</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Por atendimento</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">45 min</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="relatoriosSettingsView" class="hidden p-4 lg:p-8 space-y-6">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Relatórios</p>
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Painel de relatórios</h2>
+                    <p class="text-slate-500 dark:text-slate-400">Acompanhe desempenho geral, financeiro e por clientes.</p>
+                </div>
+                <button type="button" id="backToDashboard" class="btn-primary px-4 py-2 rounded-xl text-white font-medium">Voltar ao dashboard</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-primary/10 flex items-center justify-center text-primary">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Receita mensal</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Últimos 30 dias</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">R$ 18.400</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-secondary/10 flex items-center justify-center text-secondary">
+                            <i class="fas fa-users"></i>
+                        </div>
+                        <div>
+                            <h3 class="font-semibold text-slate-800 dark:text-white">Clientes ativos</h3>
+                            <p class="text-sm text-slate-500 dark:text-slate-400">Nesta semana</p>
+                        </div>
+                    </div>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white">86</p>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <div class="w-10 h-10 rounded-xl bg-accent/10 flex items-center justify-center text-accent mb-4">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                    <h3 class="font-semibold text-slate-800 dark:text-white">Taxa de retorno</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400">Reagendamentos</p>
+                    <p class="text-3xl font-bold text-slate-800 dark:text-white mt-2">74%</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="configuracoesSettingsView" class="hidden p-4 lg:p-8 space-y-6">
+            <div class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+                <div>
+                    <p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Configurações</p>
+                    <h2 class="text-2xl font-bold text-slate-800 dark:text-white">Painel de configurações</h2>
+                    <p class="text-slate-500 dark:text-slate-400">Personalize preferências gerais, aparência e notificações.</p>
+                </div>
+                <button type="button" id="backToDashboard" class="btn-primary px-4 py-2 rounded-xl text-white font-medium">Voltar ao dashboard</button>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-2">
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <h3 class="text-lg font-semibold text-slate-800 dark:text-white mb-4">Configurações Gerais</h3>
+                    <div class="space-y-4">
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Nome do usuário</span>
+                            <input type="text" value="Administrador" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Foto de perfil</span>
+                            <input type="file" class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm dark:border-slate-600 dark:bg-slate-700">
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Idioma</span>
+                            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                                <option>Português (BR)</option>
+                                <option>English</option>
+                                <option>Español</option>
+                            </select>
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Fuso horário</span>
+                            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                                <option>GMT-03:00</option>
+                                <option>GMT-02:00</option>
+                                <option>GMT-01:00</option>
+                            </select>
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Formato da data</span>
+                            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                                <option>DD/MM/AAAA</option>
+                                <option>MM/DD/AAAA</option>
+                            </select>
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Formato da hora</span>
+                            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                                <option>24h</option>
+                                <option>12h</option>
+                            </select>
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Primeiro dia da semana</span>
+                            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                                <option>Segunda-feira</option>
+                                <option>Domingo</option>
+                            </select>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700">
+                    <h3 class="text-lg font-semibold text-slate-800 dark:text-white mb-4">Aparência</h3>
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-600">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Tema claro</span>
+                            <input type="radio" name="theme" class="h-4 w-4 text-primary">
+                        </div>
+                        <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-600">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Tema escuro</span>
+                            <input type="radio" name="theme" class="h-4 w-4 text-primary">
+                        </div>
+                        <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-600">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Tema automático</span>
+                            <input type="radio" name="theme" class="h-4 w-4 text-primary" checked>
+                        </div>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Cor principal da agenda</span>
+                            <input type="color" value="#7c3aed" class="h-10 w-full rounded-xl border border-slate-200 bg-white p-1 dark:border-slate-600 dark:bg-slate-700">
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Tamanho da fonte</span>
+                            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                                <option>Pequeno</option>
+                                <option selected>Médio</option>
+                                <option>Grande</option>
+                            </select>
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Estilo da fonte</span>
+                            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                                <option>Inter</option>
+                                <option>Roboto</option>
+                                <option>Montserrat</option>
+                            </select>
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Ícones personalizados</span>
+                            <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary" checked>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="glass rounded-2xl p-6 shadow-sm border border-slate-100 dark:border-slate-700 lg:col-span-2">
+                    <h3 class="text-lg font-semibold text-slate-800 dark:text-white mb-4">Notificações</h3>
+                    <div class="grid gap-4 md:grid-cols-2">
+                        <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-600">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Ativar notificações</span>
+                            <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary" checked>
+                        </div>
+                        <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-600">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Lembretes por horário</span>
+                            <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary" checked>
+                        </div>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Lembretes com antecedência</span>
+                            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                                <option>5 minutos</option>
+                                <option>10 minutos</option>
+                                <option selected>30 minutos</option>
+                                <option>1 hora</option>
+                                <option>1 dia</option>
+                            </select>
+                        </label>
+                        <label class="block text-sm text-slate-600 dark:text-slate-300">
+                            <span class="mb-1 block">Som da notificação</span>
+                            <select class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm focus:outline-none focus:border-primary dark:border-slate-600 dark:bg-slate-700">
+                                <option>Padrão</option>
+                                <option>Suave</option>
+                                <option>Alertar</option>
+                            </select>
+                        </label>
+                        <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-600">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Vibração</span>
+                            <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary" checked>
+                        </div>
+                        <div class="flex items-center justify-between rounded-xl border border-slate-200 px-3 py-2 dark:border-slate-600">
+                            <span class="text-sm text-slate-600 dark:text-slate-300">Notificações recorrentes</span>
+                            <input type="checkbox" class="h-4 w-4 rounded border-slate-300 text-primary">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ============================================
+         MODALS
+    ============================================ -->
+    
+    <!-- New Appointment Modal -->
+    <div id="appointmentModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('appointmentModal')"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content glass rounded-2xl w-full max-w-lg shadow-2xl relative">
+                <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-slate-800 dark:text-white">Novo Agendamento</h3>
+                        <button onclick="closeModal('appointmentModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <form id="appointmentForm" class="p-6 space-y-4">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Cliente</label>
+                        <div class="relative">
+                            <i class="fas fa-user absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                            <input type="text" id="clientSearch" placeholder="Buscar cliente..." 
+                                class="w-full pl-10 pr-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                        </div>
+                        <div id="clientResults" class="hidden mt-2 max-h-32 overflow-y-auto border border-slate-200 dark:border-slate-600 rounded-lg"></div>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Data</label>
+                            <input type="date" id="appDate" 
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Hora</label>
+                            <input type="time" id="appTime" 
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Serviço</label>
+                        <select id="appService" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                            <option value="">Selecione um serviço</option>
+                            <option value="corte">Corte de Cabelo</option>
+                            <option value="coloracao">Coloração</option>
+                            <option value="manicure">Manicure</option>
+                            <option value="massagem">Massagem</option>
+                            <option value="estetica">Estética Facial</option>
+                            <option value="Selagem">Selagem</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Profissional</label>
+                        <select id="appProfessional" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                            <option value="">Selecione um profissional</option>
+                            <option value="1">Ana Silva</option>
+                            <option value="2">Carlos Santos</option>
+                            <option value="3">Maria Oliveira</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Observações</label>
+                        <textarea id="appNotes" rows="3" placeholder="Observações adicionais..." 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary resize-none"></textarea>
+                    </div>
+                    
+                    <div class="flex gap-3 pt-4">
+                        <button type="button" onclick="closeModal('appointmentModal')" 
+                            class="flex-1 py-3 rounded-xl border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary flex-1 py-3 rounded-xl text-white font-semibold">
+                            Confirmar Agendamento
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client Modal -->
+    <div id="clientModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('clientModal')"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content glass rounded-2xl w-full max-w-lg shadow-2xl relative">
+                <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-slate-800 dark:text-white">Cadastrar Cliente</h3>
+                        <button onclick="closeModal('clientModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <form id="clientForm" class="p-6 space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Nome</label>
+                            <input type="text" id="clientName" required
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Sobrenome</label>
+                            <input type="text" id="clientLastName" required
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Email</label>
+                        <input type="email" id="clientEmail" required
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Telefone</label>
+                        <input type="tel" id="clientPhone" required placeholder="(00) 00000-0000"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Data de Nascimento</label>
+                        <input type="date" id="clientBirth"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Endereço</label>
+                        <textarea id="clientAddress" rows="2" 
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary resize-none"></textarea>
+                    </div>
+                    
+                    <div class="flex gap-3 pt-4">
+                        <button type="button" onclick="closeModal('clientModal')" 
+                            class="flex-1 py-3 rounded-xl border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary flex-1 py-3 rounded-xl text-white font-semibold">
+                            Cadastrar Cliente
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Appointment Modal -->
+    <div id="editModal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0 bg-black/50 backdrop-blur-sm" onclick="closeModal('editModal')"></div>
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content glass rounded-2xl w-full max-w-lg shadow-2xl relative">
+                <div class="p-6 border-b border-slate-100 dark:border-slate-700">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-xl font-bold text-slate-800 dark:text-white">Editar Agendamento</h3>
+                        <button onclick="closeModal('editModal')" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">
+                            <i class="fas fa-times text-xl"></i>
+                        </button>
+                    </div>
+                </div>
+                
+                <form id="editForm" class="p-6 space-y-4">
+                    <input type="hidden" id="editId">
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Cliente</label>
+                        <input type="text" id="editClient" readonly
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-not-allowed">
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Data</label>
+                            <input type="date" id="editDate"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Hora</label>
+                            <input type="time" id="editTime"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Status</label>
+                        <select id="editStatus"
+                            class="w-full px-4 py-3 rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-700 focus:outline-none focus:border-primary">
+                            <option value="confirmed">Confirmado</option>
+                            <option value="pending">Pendente</option>
+                            <option value="cancelled">Cancelado</option>
+                            <option value="completed">Concluído</option>
+                        </select>
+                    </div>
+                    
+                    <div class="flex gap-3 pt-4">
+                        <button type="button" onclick="deleteAppointment()" 
+                            class="py-3 px-4 rounded-xl border border-danger text-danger hover:bg-danger/10 transition-colors">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        <button type="button" onclick="closeModal('editModal')" 
+                            class="flex-1 py-3 rounded-xl border border-slate-200 dark:border-slate-600 text-slate-700 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
+                            Cancelar
+                        </button>
+                        <button type="submit" class="btn-primary flex-1 py-3 rounded-xl text-white font-semibold">
+                            Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Panel -->
+    <div id="notificationPanel" class="fixed top-16 right-4 w-80 glass rounded-2xl shadow-2xl border border-slate-100 dark:border-slate-700 hidden z-40">
+        <div class="p-4 border-b border-slate-100 dark:border-slate-700">
+            <div class="flex items-center justify-between">
+                <h4 class="font-semibold text-slate-800 dark:text-white">Notificações</h4>
+                <button class="text-xs text-primary hover:underline">Marcar todas como lidas</button>
+            </div>
+        </div>
+        <div class="max-h-80 overflow-y-auto">
+            <div class="p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer border-b border-slate-100 dark:border-slate-700">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 bg-secondary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-check text-secondary text-xs"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-800 dark:text-slate-200">Agendamento confirmado</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">João Silva - 14:00</p>
+                        <p class="text-xs text-slate-400 mt-1">Há 5 minutos</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer border-b border-slate-100 dark:border-slate-700">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 bg-warning/10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-clock text-warning text-xs"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-800 dark:text-slate-200">Lembrete de agendamento</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Maria Santos - 16:30</p>
+                        <p class="text-xs text-slate-400 mt-1">Há 30 minutos</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors cursor-pointer">
+                <div class="flex gap-3">
+                    <div class="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center flex-shrink-0">
+                        <i class="fas fa-user-plus text-primary text-xs"></i>
+                    </div>
+                    <div>
+                        <p class="text-sm text-slate-800 dark:text-slate-200">Novo cliente cadastrado</p>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Pedro Costa</p>
+                        <p class="text-xs text-slate-400 mt-1">Há 2 horas</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    </div>
+
+    <!-- Mobile Overlay -->
+    <div id="mobileOverlay" class="fixed inset-0 bg-black/50 z-30 hidden lg:hidden" onclick="toggleSidebar()"></div>
+
+    <!-- JavaScript -->
+    <script src="js/app.js"></script>
+</body>
+</html>
